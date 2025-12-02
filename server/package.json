@@ -5,7 +5,8 @@
   "scripts": {
     "start": "node start-server.js",
     "dev": "nodemon start-server.js",
-    "direct": "node src/server.js"
+    "direct": "node src/server.js",
+    "test-ipfs": "node test-ipfs.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

@@ -155,7 +155,40 @@ const PresentationManager = ({ onClose, onLoadPresentation }) => {
                 <h3 className="text-sm font-medium text-neutral-300 mb-2">Quick Actions</h3>
                 <div className="space-y-2">
                   <button className="w-full text-left px-3 py-2 text-sm btn-secondary">📄 New Presentation</button>
-                  <button className="w-full text-left px-3 py-2 text-sm btn-secondary">📂 Import File</button>
+                  <button 
+                    onClick={() => {
+                      const input = document.createElement('input');
+                      input.type = 'file';
+                      input.accept = '.json,.pptx,.ppt';
+                      input.onchange = (e) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onload = (e) => {
+                            try {
+                              if (file.name.endsWith('.json')) {
+                                const data = JSON.parse(e.target.result);
+                                if (data.slides) {
+                                  setSlides(data.slides);
+                                  onLoadPresentation?.(data);
+                                  onClose();
+                                }
+                              } else {
+                                alert('PowerPoint files (.pptx/.ppt) import coming soon!');
+                              }
+                            } catch (error) {
+                              alert('Failed to import file: ' + error.message);
+                            }
+                          };
+                          reader.readAsText(file);
+                        }
+                      };
+                      input.click();
+                    }}
+                    className="w-full text-left px-3 py-2 text-sm btn-secondary"
+                  >
+                    📂 Import File
+                  </button>
                 </div>
               </div>
               

@@ -5,13 +5,19 @@ dotenv.config();
 
 class EmailService {
   constructor() {
-    this.transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-      }
-    });
+    if (process.env.EMAIL_USER && process.env.EMAIL_PASS && 
+        process.env.EMAIL_USER !== 'your-gmail@gmail.com') {
+      this.transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+          user: process.env.EMAIL_USER,
+          pass: process.env.EMAIL_PASS
+        }
+      });
+    } else {
+      console.log('⚠️ Email not configured - OTPs will be shown in console');
+      this.transporter = null;
+    }
   }
 
   async sendVerificationOTP(email, otp, name = 'User') {
@@ -33,10 +39,16 @@ class EmailService {
       `
     };
 
+    if (!this.transporter) {
+      console.log(`🔑 Verification OTP for ${email}: ${otp}`);
+      return { success: true, messageId: 'console-fallback' };
+    }
+
     try {
       const info = await this.transporter.sendMail(mailOptions);
       return { success: true, messageId: info.messageId };
     } catch (error) {
+      console.log(`🔑 Verification OTP for ${email}: ${otp}`);
       throw new Error(`Failed to send verification email: ${error.message}`);
     }
   }
@@ -60,10 +72,16 @@ class EmailService {
       `
     };
 
+    if (!this.transporter) {
+      console.log(`🔑 Password Reset OTP for ${email}: ${otp}`);
+      return { success: true, messageId: 'console-fallback' };
+    }
+
     try {
       const info = await this.transporter.sendMail(mailOptions);
       return { success: true, messageId: info.messageId };
     } catch (error) {
+      console.log(`🔑 Password Reset OTP for ${email}: ${otp}`);
       throw new Error(`Failed to send OTP email: ${error.message}`);
     }
   }

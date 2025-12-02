@@ -17,7 +17,7 @@ const Landing = () => {
       <header className="container mx-auto px-6 py-4">
         <nav className="navbar">
           <div className="flex items-center space-x-1">
-            <img src="/src/assets/icons/DOCS-LOGO-final-transparent.png" alt="Logo" className="w-12 h-12" />
+            <img src="/DOCS-LOGO-final-transparent.png" alt="Logo" className="w-12 h-12" />
             <span className="text-2xl font-bold nav-title">EtherXPPT</span>
           </div>
           <div className="flex items-center space-x-3">
@@ -43,10 +43,13 @@ const Landing = () => {
               )}
             </button>
 
-            <Link to="/login" className="btn-secondary"
+            <Link 
+              to="/login" 
+              className="btn-secondary cursor-pointer"
               onClick={() => {
                 localStorage.setItem('authFlow', 'login');
               }}
+              style={{ pointerEvents: 'auto' }}
             >
               Login
             </Link>
@@ -55,7 +58,8 @@ const Landing = () => {
               onClick={() => {
                 localStorage.setItem('authFlow', 'signin');
               }}
-              className="btn-secondary"
+              className="btn-secondary cursor-pointer"
+              style={{ pointerEvents: 'auto' }}
             >
               Sign Up
             </Link>
@@ -75,7 +79,11 @@ const Landing = () => {
             modern design tools, and seamless workflow.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center animate-bounce">
-            <Link to="/signup" className="btn-primary text-lg px-8 py-3">
+            <Link 
+              to="/signup" 
+              className="btn-primary text-lg px-8 py-3 cursor-pointer"
+              style={{ pointerEvents: 'auto' }}
+            >
               Get Started Free
             </Link>
             <button 
@@ -83,7 +91,8 @@ const Landing = () => {
                 localStorage.setItem('authFlow', 'demo');
                 navigate('/dashboard');
               }}
-              className="btn-secondary text-lg px-8 py-3"
+              className="btn-secondary text-lg px-8 py-3 cursor-pointer"
+              style={{ pointerEvents: 'auto' }}
             >
               Try Demo
             </button>
@@ -94,7 +103,8 @@ const Landing = () => {
         <div className="grid md:grid-cols-3 gap-8 mt-20">
           <button
             onClick={() => navigate('/dashboard')}
-            className="panel p-6 text-center animate-slideInLeft hover:shadow-glow transition"
+            className="panel p-6 text-center animate-slideInLeft hover:shadow-glow transition cursor-pointer"
+            style={{ pointerEvents: 'auto' }}
           >
             <div className="w-12 h-12 bg-transparent rounded-lg mx-auto mb-4 flex items-center justify-center">
               <RiFileAddLine className="text-2xl" style={{ color: '#F0A500' }} />
@@ -116,8 +126,9 @@ const Landing = () => {
                 navigate('/login');
               }
             }}
-            className="panel p-6 text-center animate-slideInLeft hover:shadow-glow transition"
+            className="panel p-6 text-center animate-slideInLeft hover:shadow-glow transition cursor-pointer"
             title={user ? 'View your favourites' : 'Login to access favourites'}
+            style={{ pointerEvents: 'auto' }}
           >
             <div className="w-12 h-12 bg-transparent rounded-lg mx-auto mb-4 flex items-center justify-center">
               <RiStarLine className="text-2xl" style={{ color: '#F0A500' }} />
@@ -139,8 +150,9 @@ const Landing = () => {
                 navigate('/login');
               }
             }}
-            className="panel p-6 text-center animate-slideInLeft hover:shadow-glow transition"
+            className="panel p-6 text-center animate-slideInLeft hover:shadow-glow transition cursor-pointer"
             title={user ? 'View your history' : 'Login to access history'}
+            style={{ pointerEvents: 'auto' }}
           >
             <div className="w-12 h-12 bg-transparent rounded-lg mx-auto mb-4 flex items-center justify-center">
               <RiHistoryLine className="text-2xl" style={{ color: '#F0A500' }} />
@@ -158,7 +170,7 @@ const Landing = () => {
       <footer className="py-12 mt-20">
         <div className={`container mx-auto px-6 text-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
           <div className="flex items-center justify-center space-x-1 mb-4">
-            <img src="/src/assets/icons/DOCS-LOGO-final-transparent.png" alt="Logo" className="w-12 h-12" />
+            <img src="/DOCS-LOGO-final-transparent.png" alt="Logo" className="w-12 h-12" />
             <span className="text-2xl font-bold nav-title">EtherXPPT</span>
           </div>
           <p className="mb-4">Professional presentation software for modern teams</p>

@@ -89,6 +89,9 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    cursor: pointer;
+    pointer-events: auto;
+    text-decoration: none;
   }
 
   .btn-primary:hover {
@@ -103,6 +106,9 @@
     padding: 8px 16px;
     border-radius: 10px;
     transition: all 160ms ease;
+    cursor: pointer;
+    pointer-events: auto;
+    text-decoration: none;
   }
 
   .btn-secondary:hover {
@@ -132,6 +138,7 @@
     padding: 18px;
     box-shadow: var(--card-shadow);
     transition: background-color 0.3s ease;
+    pointer-events: auto;
   }
 
   .dark .panel {
@@ -207,12 +214,12 @@
   .dark .form-select { background: #000000; color: #ffffff; }
 
   /* Dropdowns / Menus */
-  .dropdown-menu { position:absolute; background: #ffffff; border:1px solid rgba(240,165,0,0.08); border-radius: 12px; padding:6px; z-index:50; transition: background-color 0.3s ease; }
-  .dropdown-item { display:flex; align-items:center; gap:10px; padding:8px 12px; color:#000000; border-radius:8px; transition: background-color 0.3s ease, color 0.3s ease; }
+  .dropdown-menu { position:absolute; background: #ffffff; border:1px solid rgba(240,165,0,0.08); border-radius: 12px; padding:6px; z-index:9999; transition: background-color 0.3s ease; pointer-events: auto; }
+  .dropdown-item { display:flex; align-items:center; gap:10px; padding:8px 12px; color:#000000; border-radius:8px; transition: background-color 0.3s ease, color 0.3s ease; cursor: pointer; pointer-events: auto; }
   .dropdown-item:hover { background: rgba(240,165,0,0.06); }
 
-  .dark .dropdown-menu { background: #000000 !important; border-color: rgba(240,165,0,0.3); }
-  .dark .dropdown-item { color: #ffffff !important; }
+  .dark .dropdown-menu { background: #000000 !important; border-color: rgba(240,165,0,0.3); pointer-events: auto; }
+  .dark .dropdown-item { color: #ffffff !important; cursor: pointer; pointer-events: auto; }
   .dark .dropdown-item:hover { background: rgba(240,165,0,0.1); }
 
   /* Sidebar */
@@ -255,6 +262,7 @@
 
   /* Utility for subtle gold glow */
   .glow { box-shadow: 0 8px 22px rgba(240,165,0,0.06); }
+  .shadow-glow:hover { box-shadow: 0 8px 22px rgba(240,165,0,0.15); }
 
   /* Primary color utilities for animation buttons */
   .bg-primary-500 { background-color: #F0A500; }

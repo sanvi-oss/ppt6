@@ -105,9 +105,12 @@ const VerifyEmail = () => {
               <input
                 type="text"
                 value={otp}
-                onChange={(e) => setOtp(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Enter 6-digit OTP"
+                onChange={(e) => {
+                  const value = e.target.value.replace(/\D/g, '');
+                  setOtp(value);
+                }}
+                className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-center text-lg tracking-widest"
+                placeholder="000000"
                 maxLength="6"
                 required
               />

@@ -138,19 +138,52 @@ export const verifyOTP = async (req, res) => {
     const storedData = otpStorage.get(email);
     
     if (!storedData) {
-      return res.status(400).json({ message: 'No OTP found for this email' });
+      return res.status(400).json({ message: 'No OTP found for this email. Please request a new OTP.' });
     }
 
     if (new Date() > storedData.expiresAt) {
       otpStorage.delete(email);
-      return res.status(400).json({ message: 'OTP has expired' });
+      return res.status(400).json({ message: 'OTP has expired. Please request a new one.' });
     }
 
-    if (storedData.otp !== otp) {
-      return res.status(400).json({ message: 'Invalid OTP' });
+    if (storedData.otp !== otp.toString()) {
+      return res.status(400).json({ message: 'Invalid OTP. Please check and try again.' });
     }
 
-    // If userData exists, complete registration
+    res.json({
+      message: 'OTP verified successfully',
+      verified: true
+    });
+  } catch (error) {
+    console.error('OTP verification error:', error);
+    res.status(500).json({ message: 'Server error during OTP verification' });
+  }
+};
+
+export const verifyEmail = async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+
+    if (!email || !otp) {
+      return res.status(400).json({ message: 'Email and OTP are required' });
+    }
+
+    const storedData = otpStorage.get(email);
+    
+    if (!storedData) {
+      return res.status(400).json({ message: 'No OTP found for this email. Please request a new OTP.' });
+    }
+
+    if (new Date() > storedData.expiresAt) {
+      otpStorage.delete(email);
+      return res.status(400).json({ message: 'OTP has expired. Please request a new one.' });
+    }
+
+    if (storedData.otp !== otp.toString()) {
+      return res.status(400).json({ message: 'Invalid OTP. Please check and try again.' });
+    }
+
+    // Complete registration if userData exists
     if (storedData.userData) {
       const user = await jsonDb.createUser(storedData.userData);
       const token = generateToken(user.id);
@@ -169,12 +202,45 @@ export const verifyOTP = async (req, res) => {
     }
 
     res.json({
-      message: 'OTP verified successfully',
+      message: 'Email verified successfully',
       verified: true
     });
   } catch (error) {
-    console.error('OTP verification error:', error);
-    res.status(500).json({ message: 'Server error during OTP verification' });
+    console.error('Email verification error:', error);
+    res.status(500).json({ message: 'Server error during email verification' });
+  }
+};
+
+export const resendVerification = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({ message: 'Email is required' });
+    }
+
+    const storedData = otpStorage.get(email);
+    if (!storedData || !storedData.userData) {
+      return res.status(400).json({ message: 'No pending verification found for this email' });
+    }
+
+    const otp = generateOTP();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    
+    otpStorage.set(email, { otp, expiresAt, userData: storedData.userData });
+
+    try {
+      await emailService.sendVerificationOTP(email, otp, storedData.userData.name);
+    } catch (error) {
+      console.log(`🔑 New verification OTP for ${email}: ${otp}`);
+    }
+
+    res.json({
+      message: 'New verification OTP sent to your email'
+    });
+  } catch (error) {
+    console.error('Resend verification error:', error);
+    res.status(500).json({ message: 'Server error while resending OTP' });
   }
 };
 

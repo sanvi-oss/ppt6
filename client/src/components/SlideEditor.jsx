@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { usePresentation } from '../contexts/PresentationContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { useAuth } from '../contexts/AuthContext';
 import ChartComponent from './ChartComponent';
 import ChartRenderer from './ChartRenderer';
 import TableComponent from './TableComponent';
@@ -10,8 +11,9 @@ import AdvancedTableEditor from './AdvancedTableEditor';
 import TextFormattingRibbon from './TextFormattingRibbon';
 
 const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, snapToGrid = false, zoomLevel = 100 }) => {
-  const { slides, currentSlide, updateSlide, presentationMeta, setPresentationMeta, animationPreview, selectedAnimation } = usePresentation();
+  const { slides, currentSlide, updateSlide, presentationMeta, setPresentationMeta, animationPreview, selectedAnimation, addSlide } = usePresentation();
   const { isDark } = useTheme();
+  const { user } = useAuth();
   const [selectedElement, setSelectedElement] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -40,11 +42,35 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
   const slide = slides[currentSlide] || {};
   const layoutType = (slide.layoutMeta && slide.layoutMeta.type) || slide.layout || 'title-content';
 
+
+  
+
+
   // Force re-render when layout changes
   useEffect(() => {
     setIsEditing(false);
     setSelectedElement(null);
   }, [layoutType, currentSlide]);
+
+  // Global keyboard listener for Enter key to add new slide
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      // Check if Enter is pressed and not inside editable content
+      const isInEditableContent = e.target.contentEditable === 'true' || 
+                                 e.target.tagName === 'INPUT' || 
+                                 e.target.tagName === 'TEXTAREA' ||
+                                 e.target.closest('[contenteditable="true"]');
+      
+      if (e.key === 'Enter' && !isInEditableContent) {
+        e.preventDefault();
+        console.log('Enter pressed - adding new slide');
+        addSlide('title-content'); // Direct call to addSlide
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [addSlide]);
 
   const getAnimationStyle = (target) => {
     if (!animationPreview.active) return { className: '', style: {} };
@@ -110,19 +136,35 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
               backgroundColor: slide.background || (isDark ? '#000000' : '#ffffff')
             }}
           >
-            {/* Layout regions */}
-            {/* Layout regions - all editable */}
+            {/* Microsoft PowerPoint Exact Layouts */}
+            {layoutType === 'blank' && (
+              <div
+                contentEditable
+                suppressContentEditableWarning={true}
+                className="absolute inset-4 text-lg outline-none cursor-text border-2 border-dashed border-gray-300 flex items-center justify-center"
+                style={{ color: slide.textColor || '#374151' }}
+                onBlur={(e) => updateSlide(currentSlide, { content: e.target.innerHTML })}
+                onFocus={(e) => {
+                  if (e.target.textContent === 'Click to add text') {
+                    e.target.innerHTML = '';
+                  }
+                }}
+              >
+                {slide.content || 'Click to add text'}
+              </div>
+            )}
+
             {layoutType === 'title-content' && (
-              <div>
+              <>
                 <div
                   contentEditable
                   suppressContentEditableWarning={true}
-                  className={`absolute top-12 left-12 right-12 text-4xl font-bold text-center outline-none min-h-[60px] p-4 rounded-xl transition-all duration-200 bg-transparent cursor-text ${getAnimationStyle('title').className}`}
-                  style={{ color: slide.textColor || '#1f2937', ...getAnimationStyle('title').style }}
-                  onBlur={(e) => updateSlide(currentSlide, { title: e.target.textContent })}
+                  className="absolute top-4 left-4 right-4 h-20 text-4xl font-bold text-center outline-none cursor-text border-2 border-dashed border-gray-300 flex items-center justify-center"
+                  style={{ color: slide.textColor || '#1f2937' }}
+                  onBlur={(e) => updateSlide(currentSlide, { title: e.target.innerHTML })}
                   onFocus={(e) => {
                     if (e.target.textContent === 'Click to add title') {
-                      e.target.textContent = '';
+                      e.target.innerHTML = '';
                     }
                   }}
                 >
@@ -131,119 +173,30 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                 <div
                   contentEditable
                   suppressContentEditableWarning={true}
-                  className={`absolute top-32 left-12 right-12 bottom-12 text-lg outline-none p-6 rounded-xl transition-all duration-200 bg-transparent cursor-text ${getAnimationStyle('content').className}`}
-                  style={{ color: slide.textColor || '#374151', ...getAnimationStyle('content').style }}
-                  onBlur={(e) => updateSlide(currentSlide, { content: e.target.textContent })}
+                  className="absolute top-28 left-4 right-4 bottom-4 text-lg outline-none cursor-text border-2 border-dashed border-gray-300 p-4"
+                  style={{ color: slide.textColor || '#374151' }}
+                  onBlur={(e) => updateSlide(currentSlide, { content: e.target.innerHTML })}
                   onFocus={(e) => {
                     if (e.target.textContent === 'Click to add content') {
-                      e.target.textContent = '';
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      const selection = window.getSelection();
-                      if (selection.rangeCount > 0) {
-                        const range = selection.getRangeAt(0);
-                        const container = range.startContainer;
-                        let currentElement = container.nodeType === Node.TEXT_NODE ? container.parentElement : container;
-                        
-                        // Check if we're in a list item
-                        while (currentElement && currentElement !== e.target && currentElement.tagName !== 'LI') {
-                          currentElement = currentElement.parentElement;
-                        }
-                        
-                        if (currentElement && currentElement.tagName === 'LI') {
-                          const parentList = currentElement.parentElement;
-                          if (parentList && (parentList.tagName === 'UL' || parentList.tagName === 'OL')) {
-                            const newLi = document.createElement('li');
-                            newLi.style.cssText = currentElement.style.cssText;
-                            newLi.innerHTML = '';
-                            
-                            parentList.insertBefore(newLi, currentElement.nextSibling);
-                            
-                            const newRange = document.createRange();
-                            newRange.setStart(newLi, 0);
-                            newRange.collapse(true);
-                            selection.removeAllRanges();
-                            selection.addRange(newRange);
-                            return;
-                          }
-                        }
-                        
-                        // Default enter behavior
-                        const br = document.createElement('br');
-                        range.insertNode(br);
-                        range.setStartAfter(br);
-                        range.collapse(true);
-                        selection.removeAllRanges();
-                        selection.addRange(range);
-                      }
+                      e.target.innerHTML = '';
                     }
                   }}
                 >
                   {slide.content || 'Click to add content'}
                 </div>
-              </div>
-            )}
-
-            {layoutType === 'two-column' && (
-              <div>
-                <div
-                  contentEditable
-                  suppressContentEditableWarning={true}
-                  className="absolute top-12 left-12 right-12 text-3xl font-bold text-center outline-none min-h-[50px] p-3 cursor-text"
-                  style={{ color: slide.textColor || '#1f2937' }}
-                  onBlur={(e) => updateSlide(currentSlide, { title: e.target.textContent })}
-                  onFocus={(e) => {
-                    if (e.target.textContent === 'Click to add title') {
-                      e.target.textContent = '';
-                    }
-                  }}
-                >
-                  {slide.title || 'Click to add title'}
-                </div>
-                <div
-                  contentEditable
-                  suppressContentEditableWarning={true}
-                  className="absolute top-24 left-12 right-1/2 bottom-12 text-base outline-none p-4 cursor-text"
-                  style={{ color: slide.textColor || '#374151' }}
-                  onBlur={(e) => updateSlide(currentSlide, { leftContent: e.target.textContent })}
-                  onFocus={(e) => {
-                    if (e.target.textContent === 'Left column content') {
-                      e.target.textContent = '';
-                    }
-                  }}
-                >
-                  {slide.leftContent || 'Left column content'}
-                </div>
-                <div
-                  contentEditable
-                  suppressContentEditableWarning={true}
-                  className="absolute top-24 left-1/2 right-12 bottom-12 text-base outline-none p-4 cursor-text"
-                  style={{ color: slide.textColor || '#374151' }}
-                  onBlur={(e) => updateSlide(currentSlide, { rightContent: e.target.textContent })}
-                  onFocus={(e) => {
-                    if (e.target.textContent === 'Right column content') {
-                      e.target.textContent = '';
-                    }
-                  }}
-                >
-                  {slide.rightContent || 'Right column content'}
-                </div>
-              </div>
+              </>
             )}
 
             {layoutType === 'title-only' && (
               <div
                 contentEditable
                 suppressContentEditableWarning={true}
-                className="absolute top-1/2 left-12 right-12 text-5xl font-bold text-center outline-none min-h-[80px] p-6 cursor-text transform -translate-y-1/2"
+                className="absolute inset-4 text-5xl font-bold text-center outline-none cursor-text border-2 border-dashed border-gray-300 flex items-center justify-center"
                 style={{ color: slide.textColor || '#1f2937' }}
-                onBlur={(e) => updateSlide(currentSlide, { title: e.target.textContent })}
+                onBlur={(e) => updateSlide(currentSlide, { title: e.target.innerHTML })}
                 onFocus={(e) => {
                   if (e.target.textContent === 'Click to add title') {
-                    e.target.textContent = '';
+                    e.target.innerHTML = '';
                   }
                 }}
               >
@@ -251,21 +204,154 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
               </div>
             )}
 
-            {layoutType === 'blank' && (
+            {layoutType === 'content-only' && (
               <div
                 contentEditable
                 suppressContentEditableWarning={true}
-                className="absolute top-12 left-12 right-12 bottom-12 text-lg outline-none p-6 cursor-text"
+                className="absolute inset-4 text-lg outline-none cursor-text border-2 border-dashed border-gray-300 p-4"
                 style={{ color: slide.textColor || '#374151' }}
-                onBlur={(e) => updateSlide(currentSlide, { content: e.target.textContent })}
+                onBlur={(e) => updateSlide(currentSlide, { content: e.target.innerHTML })}
                 onFocus={(e) => {
                   if (e.target.textContent === 'Click to add content') {
-                    e.target.textContent = '';
+                    e.target.innerHTML = '';
                   }
                 }}
               >
                 {slide.content || 'Click to add content'}
               </div>
+            )}
+
+            {layoutType === 'two-column' && (
+              <>
+                <div
+                  contentEditable
+                  suppressContentEditableWarning={true}
+                  className="absolute top-4 left-4 right-4 h-16 text-3xl font-bold text-center outline-none cursor-text border-2 border-dashed border-gray-300 flex items-center justify-center"
+                  style={{ color: slide.textColor || '#1f2937' }}
+                  onBlur={(e) => updateSlide(currentSlide, { title: e.target.innerHTML })}
+                  onFocus={(e) => {
+                    if (e.target.textContent === 'Click to add title') {
+                      e.target.innerHTML = '';
+                    }
+                  }}
+                >
+                  {slide.title || 'Click to add title'}
+                </div>
+                <div
+                  contentEditable
+                  suppressContentEditableWarning={true}
+                  className="absolute top-24 left-4 right-1/2 bottom-4 mr-2 text-base outline-none cursor-text border-2 border-dashed border-gray-300 p-4"
+                  style={{ color: slide.textColor || '#374151' }}
+                  onBlur={(e) => updateSlide(currentSlide, { leftContent: e.target.innerHTML })}
+                  onFocus={(e) => {
+                    if (e.target.textContent === 'Click to add content') {
+                      e.target.innerHTML = '';
+                    }
+                  }}
+                >
+                  {slide.leftContent || 'Click to add content'}
+                </div>
+                <div
+                  contentEditable
+                  suppressContentEditableWarning={true}
+                  className="absolute top-24 left-1/2 right-4 bottom-4 ml-2 text-base outline-none cursor-text border-2 border-dashed border-gray-300 p-4"
+                  style={{ color: slide.textColor || '#374151' }}
+                  onBlur={(e) => updateSlide(currentSlide, { rightContent: e.target.innerHTML })}
+                  onFocus={(e) => {
+                    if (e.target.textContent === 'Click to add content') {
+                      e.target.innerHTML = '';
+                    }
+                  }}
+                >
+                  {slide.rightContent || 'Click to add content'}
+                </div>
+              </>
+            )}
+
+            {layoutType === 'comparison' && (
+              <>
+                <div
+                  contentEditable
+                  suppressContentEditableWarning={true}
+                  className="absolute top-4 left-4 right-4 h-16 text-3xl font-bold text-center outline-none cursor-text border-2 border-dashed border-gray-300 flex items-center justify-center"
+                  style={{ color: slide.textColor || '#1f2937' }}
+                  onBlur={(e) => updateSlide(currentSlide, { title: e.target.innerHTML })}
+                  onFocus={(e) => {
+                    if (e.target.textContent === 'Click to add title') {
+                      e.target.innerHTML = '';
+                    }
+                  }}
+                >
+                  {slide.title || 'Click to add title'}
+                </div>
+                <div
+                  contentEditable
+                  suppressContentEditableWarning={true}
+                  className="absolute top-24 left-4 right-1/2 bottom-4 mr-2 text-base outline-none cursor-text border-2 border-dashed border-gray-300 p-4"
+                  style={{ color: slide.textColor || '#374151' }}
+                  onBlur={(e) => updateSlide(currentSlide, { leftContent: e.target.innerHTML })}
+                  onFocus={(e) => {
+                    if (e.target.textContent === 'Click to add content') {
+                      e.target.innerHTML = '';
+                    }
+                  }}
+                >
+                  {slide.leftContent || 'Click to add content'}
+                </div>
+                <div
+                  contentEditable
+                  suppressContentEditableWarning={true}
+                  className="absolute top-24 left-1/2 right-4 bottom-4 ml-2 text-base outline-none cursor-text border-2 border-dashed border-gray-300 p-4"
+                  style={{ color: slide.textColor || '#374151' }}
+                  onBlur={(e) => updateSlide(currentSlide, { rightContent: e.target.innerHTML })}
+                  onFocus={(e) => {
+                    if (e.target.textContent === 'Click to add content') {
+                      e.target.innerHTML = '';
+                    }
+                  }}
+                >
+                  {slide.rightContent || 'Click to add content'}
+                </div>
+              </>
+            )}
+
+            {layoutType === 'image-text' && (
+              <>
+                <div
+                  contentEditable
+                  suppressContentEditableWarning={true}
+                  className="absolute top-4 left-4 right-4 h-16 text-3xl font-bold text-center outline-none cursor-text border-2 border-dashed border-gray-300 flex items-center justify-center"
+                  style={{ color: slide.textColor || '#1f2937' }}
+                  onBlur={(e) => updateSlide(currentSlide, { title: e.target.innerHTML })}
+                  onFocus={(e) => {
+                    if (e.target.textContent === 'Click to add title') {
+                      e.target.innerHTML = '';
+                    }
+                  }}
+                >
+                  {slide.title || 'Click to add title'}
+                </div>
+                <div className="absolute top-24 left-4 right-1/2 bottom-4 mr-2 border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-500 cursor-pointer">
+                  <div className="text-center">
+                    <div className="text-4xl mb-2">🖼️</div>
+                    <div className="text-sm">Click to add image</div>
+                  </div>
+                </div>
+                <div
+                  contentEditable
+                  suppressContentEditableWarning={true}
+                  className="absolute top-24 left-1/2 right-4 bottom-4 ml-2 text-base outline-none cursor-text border-2 border-dashed border-gray-300 p-4"
+                  style={{ color: slide.textColor || '#374151' }}
+                  onBlur={(e) => updateSlide(currentSlide, { rightContent: e.target.innerHTML })}
+                  onFocus={(e) => {
+                    if (e.target.textContent === 'Click to add content') {
+                      e.target.innerHTML = '';
+                    }
+                  }}
+                >
+                  {slide.rightContent || 'Click to add content'}
+                </div>
+              </>
             )}
 
             {/* Dynamic Elements */}
@@ -313,7 +399,7 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                       onBlur={(e) => updateElement(element.id, { content: e.target.innerHTML })}
                       onKeyDown={(e) => {
                         // Handle Enter key for list continuation
-                        if (e.key === 'Enter') {
+                        if (e.key === 'Enter' && !e.ctrlKey) {
                           const selection = window.getSelection();
                           if (selection.rangeCount > 0) {
                             const range = selection.getRangeAt(0);
@@ -359,16 +445,100 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                   )}
 
                   {element.type === 'shape' && (
-                    <div className="w-full h-full">
+                    <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
                       {element.shapeType === 'rectangle' && (
-                        <div
-                          className="w-full h-full rounded"
-                          style={{
-                            backgroundColor: element.fill,
-                            border: `${element.strokeWidth}px solid ${element.stroke}`
-                          }}
+                        <rect
+                          x="0" y="0" width="100" height="100"
+                          fill={element.fill || '#F0A500'}
+                          stroke={element.stroke || '#8a6d00'}
+                          strokeWidth={element.strokeWidth || 2}
+                          rx="2"
                         />
                       )}
+                      {element.shapeType === 'circle' && (
+                        <ellipse
+                          cx="50" cy="50" rx="50" ry="50"
+                          fill={element.fill || '#F0A500'}
+                          stroke={element.stroke || '#8a6d00'}
+                          strokeWidth={element.strokeWidth || 2}
+                        />
+                      )}
+                      {element.shapeType === 'triangle' && (
+                        <polygon
+                          points="50,10 90,90 10,90"
+                          fill={element.fill || '#F0A500'}
+                          stroke={element.stroke || '#8a6d00'}
+                          strokeWidth={element.strokeWidth || 2}
+                        />
+                      )}
+                      {element.shapeType === 'arrow' && (
+                        <polygon
+                          points="10,40 60,40 60,20 90,50 60,80 60,60 10,60"
+                          fill={element.fill || '#F0A500'}
+                          stroke={element.stroke || '#8a6d00'}
+                          strokeWidth={element.strokeWidth || 2}
+                        />
+                      )}
+                      {element.shapeType === 'diamond' && (
+                        <polygon
+                          points="50,10 90,50 50,90 10,50"
+                          fill={element.fill || '#F0A500'}
+                          stroke={element.stroke || '#8a6d00'}
+                          strokeWidth={element.strokeWidth || 2}
+                        />
+                      )}
+                      {element.shapeType === 'star' && (
+                        <polygon
+                          points="50,5 61,35 95,35 68,57 79,91 50,70 21,91 32,57 5,35 39,35"
+                          fill={element.fill || '#F0A500'}
+                          stroke={element.stroke || '#8a6d00'}
+                          strokeWidth={element.strokeWidth || 2}
+                        />
+                      )}
+                      {element.shapeType === 'hexagon' && (
+                        <polygon
+                          points="25,10 75,10 90,50 75,90 25,90 10,50"
+                          fill={element.fill || '#F0A500'}
+                          stroke={element.stroke || '#8a6d00'}
+                          strokeWidth={element.strokeWidth || 2}
+                        />
+                      )}
+                      {element.shapeType === 'heart' && (
+                        <path
+                          d="M50,85 C20,60 5,35 5,20 C5,10 15,5 25,10 C35,5 45,10 50,20 C55,10 65,5 75,10 C85,5 95,10 95,20 C95,35 80,60 50,85 Z"
+                          fill={element.fill || '#F0A500'}
+                          stroke={element.stroke || '#8a6d00'}
+                          strokeWidth={element.strokeWidth || 2}
+                        />
+                      )}
+                      {element.shapeType === 'pentagon' && (
+                        <polygon
+                          points="50,10 90,35 75,85 25,85 10,35"
+                          fill={element.fill || '#F0A500'}
+                          stroke={element.stroke || '#8a6d00'}
+                          strokeWidth={element.strokeWidth || 2}
+                        />
+                      )}
+                      {element.shapeType === 'oval' && (
+                        <ellipse
+                          cx="50" cy="50" rx="45" ry="30"
+                          fill={element.fill || '#F0A500'}
+                          stroke={element.stroke || '#8a6d00'}
+                          strokeWidth={element.strokeWidth || 2}
+                        />
+                      )}
+                    </svg>
+                  )}
+
+                  {element.type === 'icon' && (
+                    <div
+                      className="w-full h-full flex items-center justify-center"
+                      style={{
+                        fontSize: element.fontSize || 32,
+                        color: element.color || '#F0A500'
+                      }}
+                    >
+                      {element.content || '⭐'}
                     </div>
                   )}
 
@@ -389,35 +559,185 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                   )}
 
                   {element.type === 'chart' && (
-                    <ChartRenderer
-                      key={element.id}
-                      element={element}
-                    />
+                    <div className="w-full h-full border-2 border-gray-300 bg-white rounded overflow-hidden flex flex-col">
+                      {element.title && (
+                        <div className="text-center font-bold text-sm py-2 text-gray-800 border-b border-gray-200">
+                          {element.title}
+                        </div>
+                      )}
+                      <div className="flex-1 p-4 flex items-center justify-center min-h-0">
+                        {(element.chartType === 'bar' || !element.chartType) && (
+                          <div className="w-full h-full flex items-end justify-around">
+                            {(element.data?.datasets?.[0]?.data || [30, 60, 45, 80]).map((value, i) => {
+                              const maxValue = Math.max(...(element.data?.datasets?.[0]?.data || [30, 60, 45, 80]));
+                              const barHeight = Math.max((value / maxValue) * 80, 8);
+                              return (
+                                <div key={i} className="flex flex-col items-center h-full justify-end">
+                                  {element.options?.dataLabels && <div className="text-xs mb-1">{value}</div>}
+                                  <div
+                                    className="w-6 md:w-8 rounded-t transition-all"
+                                    style={{ 
+                                      height: `${barHeight}%`,
+                                      backgroundColor: element.data?.datasets?.[0]?.color || '#3B82F6'
+                                    }}
+                                  />
+                                  <span className="text-xs mt-2">{element.data?.labels?.[i] || `Q${i+1}`}</span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                        {element.chartType === 'line' && (
+                          <svg className="w-full h-full max-w-full max-h-full" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet">
+                            <defs>
+                              <linearGradient id="lineGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stopColor={element.data?.datasets?.[0]?.color || '#3B82F6'} stopOpacity="0.3" />
+                                <stop offset="100%" stopColor={element.data?.datasets?.[0]?.color || '#3B82F6'} stopOpacity="0" />
+                              </linearGradient>
+                            </defs>
+                            <polyline
+                              fill="none"
+                              stroke={element.data?.datasets?.[0]?.color || '#3B82F6'}
+                              strokeWidth="3"
+                              points="20,80 60,40 100,60 140,20 180,50"
+                            />
+                            <circle cx="20" cy="80" r="4" fill={element.data?.datasets?.[0]?.color || '#3B82F6'} />
+                            <circle cx="60" cy="40" r="4" fill={element.data?.datasets?.[0]?.color || '#3B82F6'} />
+                            <circle cx="100" cy="60" r="4" fill={element.data?.datasets?.[0]?.color || '#3B82F6'} />
+                            <circle cx="140" cy="20" r="4" fill={element.data?.datasets?.[0]?.color || '#3B82F6'} />
+                            <circle cx="180" cy="50" r="4" fill={element.data?.datasets?.[0]?.color || '#3B82F6'} />
+                          </svg>
+                        )}
+                        {element.chartType === 'pie' && (
+                          <svg className="w-full h-full max-w-full max-h-full" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+                            <circle cx="50" cy="50" r="35" fill="#3B82F6" />
+                            <path d="M 50 50 L 50 15 A 35 35 0 0 1 78.5 32 Z" fill="#10B981" />
+                            <path d="M 50 50 L 78.5 32 A 35 35 0 0 1 78.5 68 Z" fill="#F59E0B" />
+                            <path d="M 50 50 L 78.5 68 A 35 35 0 0 1 50 85 Z" fill="#EF4444" />
+                          </svg>
+                        )}
+                        {element.chartType === 'doughnut' && (
+                          <svg className="w-full h-full max-w-full max-h-full" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+                            <circle cx="50" cy="50" r="35" fill="none" stroke="#3B82F6" strokeWidth="12" strokeDasharray="55 165" />
+                            <circle cx="50" cy="50" r="35" fill="none" stroke="#10B981" strokeWidth="12" strokeDasharray="44 176" strokeDashoffset="-55" />
+                            <circle cx="50" cy="50" r="35" fill="none" stroke="#F59E0B" strokeWidth="12" strokeDasharray="33 187" strokeDashoffset="-99" />
+                            <circle cx="50" cy="50" r="35" fill="none" stroke="#EF4444" strokeWidth="12" strokeDasharray="88 132" strokeDashoffset="-132" />
+                          </svg>
+                        )}
+                      </div>
+                      {element.options?.legend && element.data?.datasets && (
+                        <div className="flex justify-center p-2 border-t border-gray-200 text-xs bg-gray-50">
+                          {element.data.datasets.map((dataset, i) => (
+                            <div key={i} className="flex items-center mx-2">
+                              <div className="w-3 h-3 mr-1 rounded" style={{ backgroundColor: dataset.color || '#3B82F6' }} />
+                              <span>{dataset.label}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   )}
 
                   {element.type === 'table' && (
-                    <div className="w-full h-full border border-gray-300">
-                      <table className="w-full h-full border-collapse">
+                    <div className="w-full h-full border-2 border-gray-400 bg-white rounded overflow-hidden relative group">
+                      {selectedElement === element.id && (
+                        <>
+                          <div className="absolute -top-8 left-0 flex gap-1 z-10">
+                            {[
+                              { name: 'Blue', header: '#3B82F6', alt: '#EBF4FF', border: '#2563EB' },
+                              { name: 'Green', header: '#10B981', alt: '#ECFDF5', border: '#059669' },
+                              { name: 'Orange', header: '#F59E0B', alt: '#FFFBEB', border: '#D97706' },
+                              { name: 'Purple', header: '#8B5CF6', alt: '#F3E8FF', border: '#7C3AED' },
+                              { name: 'Red', header: '#EF4444', alt: '#FEF2F2', border: '#DC2626' },
+                              { name: 'Gray', header: '#6B7280', alt: '#F9FAFB', border: '#4B5563' }
+                            ].map((theme) => (
+                              <button
+                                key={theme.name}
+                                onClick={() => updateElement(element.id, { theme })}
+                                className="w-6 h-6 rounded border-2 border-white shadow-sm hover:scale-110 transition-transform"
+                                style={{ backgroundColor: theme.header }}
+                                title={`${theme.name} theme`}
+                              />
+                            ))}
+                          </div>
+                          <div 
+                            className="absolute -top-2 -left-2 w-4 h-4 bg-blue-500 rounded-full cursor-move opacity-75 hover:opacity-100"
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              const startX = e.clientX - element.x;
+                              const startY = e.clientY - element.y;
+                              
+                              const handleMouseMove = (e) => {
+                                updateElement(element.id, {
+                                  x: e.clientX - startX,
+                                  y: e.clientY - startY
+                                });
+                              };
+                              
+                              const handleMouseUp = () => {
+                                document.removeEventListener('mousemove', handleMouseMove);
+                                document.removeEventListener('mouseup', handleMouseUp);
+                              };
+                              
+                              document.addEventListener('mousemove', handleMouseMove);
+                              document.addEventListener('mouseup', handleMouseUp);
+                            }}
+                            title="Drag to move table"
+                          />
+                        </>
+                      )}
+                      <table className="w-full h-full border-collapse table-fixed">
                         <tbody>
-                          {element.data?.map((row, rowIndex) => (
-                            <tr key={rowIndex}>
-                              {row.map((cell, colIndex) => (
-                                <td
-                                  key={colIndex}
-                                  className="border border-gray-300 p-1 text-sm"
-                                  contentEditable
-                                  suppressContentEditableWarning={true}
-                                  onBlur={(e) => {
-                                    const newData = [...element.data];
-                                    newData[rowIndex][colIndex] = e.target.textContent;
-                                    updateElement(element.id, { data: newData });
-                                  }}
-                                >
-                                  {cell}
-                                </td>
-                              ))}
-                            </tr>
-                          ))}
+                          {element.data?.map((row, rowIndex) => {
+                            const theme = element.theme || { header: '#6B7280', alt: '#F9FAFB', border: '#4B5563' };
+                            const isHeader = rowIndex === 0;
+                            const isAltRow = rowIndex % 2 === 1;
+                            return (
+                              <tr key={rowIndex}>
+                                {row.map((cell, colIndex) => (
+                                  <td
+                                    key={colIndex}
+                                    className="border p-2 text-sm align-top"
+                                    style={{
+                                      width: `${100 / row.length}%`,
+                                      minHeight: '30px',
+                                      fontWeight: isHeader ? 'bold' : 'normal',
+                                      backgroundColor: isHeader ? theme.header : (isAltRow ? theme.alt : '#ffffff'),
+                                      color: isHeader ? '#ffffff' : '#000000',
+                                      borderColor: theme.border
+                                    }}
+                                    contentEditable
+                                    suppressContentEditableWarning={true}
+                                    onBlur={(e) => {
+                                      const newData = [...element.data];
+                                      newData[rowIndex][colIndex] = e.target.textContent;
+                                      updateElement(element.id, { data: newData });
+                                    }}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Tab') {
+                                        e.preventDefault();
+                                        const nextCell = e.target.parentElement.nextElementSibling?.children[colIndex] ||
+                                                        e.target.parentElement.parentElement.children[rowIndex + 1]?.children[0];
+                                        if (nextCell) {
+                                          nextCell.focus();
+                                        }
+                                      }
+                                      if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        const nextRow = e.target.parentElement.parentElement.children[rowIndex + 1];
+                                        if (nextRow) {
+                                          nextRow.children[colIndex].focus();
+                                        }
+                                      }
+                                    }}
+                                  >
+                                    {cell}
+                                  </td>
+                                ))}
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </table>
                     </div>

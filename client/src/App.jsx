@@ -18,6 +18,7 @@ import Terms from './pages/Terms';
 import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
 import ProtectedRoute from './components/ProtectedRoute';
+import IPFSStatus from './components/IPFSStatus';
 
 function App() {
   const [showSplash, setShowSplash] = useState(true);
@@ -86,6 +87,7 @@ function App() {
                   <Route path="/terms" element={<Terms />} />
                 </Routes>
                 </Router>
+                <IPFSStatus />
                 </PresentationProvider>
               </CloudProvider>
             </CollaborationProvider>

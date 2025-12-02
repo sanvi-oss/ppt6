@@ -18,17 +18,17 @@ const Home = () => {
   const templates = {
     1: { id: 1, name: 'Blank Presentation', category: 'Basic', description: 'Start with a blank presentation', slides: [{ id: 1, title: 'Click to add title', content: 'Click to add content', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }] },
     2: { id: 2, name: 'Business Pitch', category: 'Business', description: 'Professional business presentation', slides: [
-      { id: 1, title: 'Company Overview', content: 'Present your company vision and mission', background: '#1E40AF', textColor: '#FFFFFF', layout: 'title-content', elements: [] },
-      { id: 2, title: 'Problem Statement', content: 'Define the problem you are solving', background: '#1E40AF', textColor: '#FFFFFF', layout: 'title-content', elements: [] },
-      { id: 3, title: 'Our Solution', content: 'Present your innovative solution', background: '#1E40AF', textColor: '#FFFFFF', layout: 'title-content', elements: [] }
+      { id: 1, title: 'Company Overview', content: 'Present your company vision and mission', background: '#F0A500', textColor: '#FFFFFF', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Problem Statement', content: 'Define the problem you are solving', background: '#F0A500', textColor: '#FFFFFF', layout: 'title-content', elements: [] },
+      { id: 3, title: 'Our Solution', content: 'Present your innovative solution', background: '#F0A500', textColor: '#FFFFFF', layout: 'title-content', elements: [] }
     ]},
-    3: { id: 3, name: 'Project Report', category: 'Business', description: 'Project status and updates', slides: [
-      { id: 1, title: 'Project Status Report', content: 'Q4 2024 Progress Update', background: '#059669', textColor: '#FFFFFF', layout: 'title-content', elements: [] },
-      { id: 2, title: 'Key Achievements', content: 'Major milestones and accomplishments', background: '#059669', textColor: '#FFFFFF', layout: 'title-content', elements: [] }
+    3: { id: 3, name: 'Project Report', category: 'Project', description: 'Project status and updates', slides: [
+      { id: 1, title: 'Project Status Report', content: 'Q4 2024 Progress Update', background: '#F0A500', textColor: '#FFFFFF', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Key Achievements', content: 'Major milestones and accomplishments', background: '#F0A500', textColor: '#FFFFFF', layout: 'title-content', elements: [] }
     ]},
     4: { id: 4, name: 'Educational', category: 'Education', description: 'Educational content template', slides: [
-      { id: 1, title: 'Course Introduction', content: 'Welcome to the course', background: '#7C3AED', textColor: '#FFFFFF', layout: 'title-content', elements: [] },
-      { id: 2, title: 'Learning Objectives', content: 'What you will learn today', background: '#7C3AED', textColor: '#FFFFFF', layout: 'title-content', elements: [] }
+      { id: 1, title: 'Course Introduction', content: 'Welcome to the course', background: '#F0A500', textColor: '#FFFFFF', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Learning Objectives', content: 'What you will learn today', background: '#F0A500', textColor: '#FFFFFF', layout: 'title-content', elements: [] }
     ]},
     5: { id: 5, name: 'Marketing Plan', category: 'Marketing', description: 'Marketing strategy presentation', slides: [
       { id: 1, title: 'Marketing Strategy 2024', content: 'Our comprehensive marketing approach', background: '#DC2626', textColor: '#FFFFFF', layout: 'title-content', elements: [] },
@@ -158,9 +158,9 @@ const Home = () => {
   );
 
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-900">
+    <div className={`min-h-screen ${isDark ? 'bg-black' : 'bg-white'}`}>
       {/* Header */}
-      <header className="bg-white dark:bg-black border-b" style={{ borderColor: '#F0A500' }}>
+      <header className={`${isDark ? 'bg-black' : 'bg-white'} border-b`} style={{ borderColor: '#F0A500' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-6">
@@ -173,8 +173,8 @@ const Home = () => {
               <nav className="flex space-x-8">
                 <button
                   onClick={() => navigate('/dashboard')}
-                  className="px-3 py-2 text-sm font-medium hover:opacity-80"
-                  style={{ color: '#F0A500' }}
+                  className="px-3 py-2 text-sm font-medium hover:opacity-80 cursor-pointer"
+                  style={{ color: '#F0A500', pointerEvents: 'auto' }}
                 >
                   Dashboard
                 </button>
@@ -188,8 +188,8 @@ const Home = () => {
                   placeholder="Search templates and files"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-80 px-4 py-2 pl-10 pr-4 text-sm border rounded-lg focus:ring-2 focus:outline-none bg-white dark:bg-black"
-                  style={{ color: '#F0A500', borderColor: '#F0A500' }}
+                  className={`w-80 px-4 py-2 pl-10 pr-4 text-sm border rounded-lg focus:ring-2 focus:outline-none ${isDark ? 'bg-black text-white' : 'bg-white text-black'}`}
+                  style={{ borderColor: '#F0A500' }}
                 />
                 <svg className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -208,7 +208,8 @@ const Home = () => {
               <div className="relative">
                 <button
                   onClick={() => setShowAccountMenu(!showAccountMenu)}
-                  className="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+                  className="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+                  style={{ pointerEvents: 'auto' }}
                 >
                   <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-medium">
                     {(user?.name || user?.email || 'U').charAt(0).toUpperCase()}
@@ -224,13 +225,15 @@ const Home = () => {
                     <div className="py-1">
                       <button
                         onClick={() => navigate('/profile')}
-                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+                        style={{ pointerEvents: 'auto' }}
                       >
                         Account Settings
                       </button>
                       <button
                         onClick={() => navigate('/change-password')}
-                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+                        style={{ pointerEvents: 'auto' }}
                       >
                         Change Password
                       </button>
@@ -240,7 +243,8 @@ const Home = () => {
                           logout();
                           navigate('/');
                         }}
-                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+                        style={{ pointerEvents: 'auto' }}
                       >
                         Sign out
                       </button>
@@ -261,7 +265,8 @@ const Home = () => {
             {/* Blank Presentation */}
             <div
               onClick={() => handleCreateNew()}
-              className="cursor-pointer group bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all duration-300 overflow-hidden"
+              className={`cursor-pointer group ${isDark ? 'bg-black' : 'bg-white'} rounded-xl border hover:shadow-xl transition-all duration-300 overflow-hidden`}
+              style={{ pointerEvents: 'auto', borderColor: '#F0A500' }}
             >
               <div className="aspect-[4/3] bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-700 dark:to-gray-600 flex items-center justify-center">
                 <div className="text-center">
@@ -281,7 +286,8 @@ const Home = () => {
                 <div
                   key={template.id}
                   onClick={() => handleCreateNew(template.id)}
-                  className="cursor-pointer group bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all duration-300 overflow-hidden"
+                  className={`cursor-pointer group ${isDark ? 'bg-black' : 'bg-white'} rounded-xl border hover:shadow-xl transition-all duration-300 overflow-hidden`}
+                  style={{ borderColor: '#F0A500' }}
                   title={template.description}
                 >
                   <div className="aspect-[4/3] overflow-hidden" style={{ background: `linear-gradient(135deg, ${bgColor}, ${bgColor}dd)` }}>
@@ -296,8 +302,8 @@ const Home = () => {
                     </div>
                   </div>
                   <div className="p-4">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">{template.name}</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">{template.category}</p>
+                    <h3 className="text-lg font-semibold mb-1" style={{ color: '#F0A500' }}>{template.name}</h3>
+                    <p className="text-sm" style={{ color: '#F0A500', opacity: 0.7 }}>{template.category}</p>
                   </div>
                 </div>
               );
@@ -308,8 +314,8 @@ const Home = () => {
           <div className="text-center">
             <button
               onClick={() => navigate('/dashboard')}
-              className="inline-flex items-center px-6 py-3 rounded-lg transition-colors text-white hover:opacity-90"
-              style={{ backgroundColor: '#F0A500' }}
+              className="inline-flex items-center px-6 py-3 rounded-lg transition-colors text-white hover:opacity-90 cursor-pointer"
+              style={{ backgroundColor: '#F0A500', pointerEvents: 'auto' }}
             >
               <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
@@ -325,8 +331,8 @@ const Home = () => {
             <h2 className="text-2xl font-bold" style={{ color: '#F0A500' }}>Recent presentations</h2>
             <button
               onClick={handleOpenFile}
-              className="px-4 py-2 rounded-lg transition-colors"
-              style={{ backgroundColor: '#F0A500', color: '#000000' }}
+              className="px-4 py-2 rounded-lg transition-colors cursor-pointer"
+              style={{ backgroundColor: '#F0A500', color: '#000000', pointerEvents: 'auto' }}
             >
               Open from file
             </button>
@@ -337,7 +343,8 @@ const Home = () => {
               <div
                 key={file.id}
                 onClick={() => navigate('/dashboard')}
-                className="cursor-pointer bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all duration-300 p-6 group"
+                className={`cursor-pointer ${isDark ? 'bg-black' : 'bg-white'} rounded-xl border hover:shadow-lg transition-all duration-300 p-6 group`}
+                style={{ borderColor: '#F0A500' }}
               >
                 <div className="flex items-start space-x-4">
                   <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-red-500 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -346,8 +353,8 @@ const Home = () => {
                     </svg>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white truncate mb-1">{file.name}</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Modified {new Date(file.modified).toLocaleDateString()}</p>
+                    <h3 className="text-lg font-semibold truncate mb-1" style={{ color: '#F0A500' }}>{file.name}</h3>
+                    <p className="text-sm" style={{ color: '#F0A500', opacity: 0.7 }}>Modified {new Date(file.modified).toLocaleDateString()}</p>
                   </div>
                   <div className="opacity-0 group-hover:opacity-100 flex space-x-2">
                     <button
@@ -406,7 +413,8 @@ const Home = () => {
                 <div
                   key={file.id}
                   onClick={() => navigate('/dashboard')}
-                  className="cursor-pointer bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all duration-300 p-6 group"
+                  className={`cursor-pointer ${isDark ? 'bg-black' : 'bg-white'} rounded-xl border hover:shadow-lg transition-all duration-300 p-6 group`}
+                  style={{ borderColor: '#F0A500' }}
                 >
                   <div className="flex items-start space-x-4">
                     <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">

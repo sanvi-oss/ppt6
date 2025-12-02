@@ -39,7 +39,7 @@ const SpeakerNotes = () => {
         value={slide.notes || ''}
         onChange={handleNotesChange}
         placeholder="Add your speaker notes here..."
-        className="w-full h-24 p-2 text-sm border border-neutral-300 dark:border-neutral-600 rounded resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-black dark:text-white"
+        className="w-full h-24 p-2 text-sm border border-neutral-300 dark:border-neutral-600 rounded resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400"
       />
     </div>
   );
