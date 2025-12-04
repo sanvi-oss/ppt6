@@ -9,7 +9,7 @@ const Profile = () => {
   const [profileData, setProfileData] = useState({
     displayName: user?.name || '',
     email: user?.email || '',
-    profilePicture: null
+    profilePicture: user?.profilePhoto || null
   });
 
   const handleInputChange = (e) => {
@@ -44,7 +44,7 @@ const Profile = () => {
         ...user,
         name: profileData.displayName,
         email: profileData.email,
-        profilePicture: profileData.profilePicture
+        profilePhoto: profileData.profilePicture
       });
       
       alert('Profile updated successfully!');

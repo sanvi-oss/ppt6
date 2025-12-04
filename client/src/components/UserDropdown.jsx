@@ -76,8 +76,24 @@ const UserDropdown = () => {
         aria-haspopup="menu"
         aria-expanded={isOpen}
       >
-        <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: 'var(--accent-gold)', color: 'var(--primary-dark)', fontWeight: 700 }}>
-          <span className="text-sm">{(user?.name || user?.email || 'U').charAt(0).toUpperCase()}</span>
+        <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-gray-300">
+          {user?.profilePhoto ? (
+            <img 
+              src={user.profilePhoto} 
+              alt={user?.name || 'Profile'}
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                e.target.style.display = 'none';
+                e.target.nextSibling.style.display = 'flex';
+              }}
+            />
+          ) : null}
+          <div 
+            className={`w-full h-full flex items-center justify-center ${user?.profilePhoto ? 'hidden' : 'flex'}`}
+            style={{ background: 'var(--accent-gold)', color: 'var(--primary-dark)', fontWeight: 700 }}
+          >
+            <span className="text-sm">{(user?.name || user?.email || 'U').charAt(0).toUpperCase()}</span>
+          </div>
         </div>
       </button>
 
@@ -87,8 +103,24 @@ const UserDropdown = () => {
           {/* Header Section */}
           <div className="px-4 py-3">
             <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: 'var(--accent-gold)', color: 'var(--primary-dark)', fontWeight: 800 }}>
-                <span className="text-sm">{(user?.name || user?.email || 'U').charAt(0).toUpperCase()}</span>
+              <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-gray-300">
+                {user?.profilePhoto ? (
+                  <img 
+                    src={user.profilePhoto} 
+                    alt={user?.name || 'Profile'}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.target.style.display = 'none';
+                      e.target.nextSibling.style.display = 'flex';
+                    }}
+                  />
+                ) : null}
+                <div 
+                  className={`w-full h-full flex items-center justify-center ${user?.profilePhoto ? 'hidden' : 'flex'}`}
+                  style={{ background: 'var(--accent-gold)', color: 'var(--primary-dark)', fontWeight: 800 }}
+                >
+                  <span className="text-sm">{(user?.name || user?.email || 'U').charAt(0).toUpperCase()}</span>
+                </div>
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold" style={{ color: 'var(--text-light)' }}>{user?.name || 'Demo User'}</p>

@@ -7,6 +7,7 @@ import dotenv from 'dotenv';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import multer from 'multer';
+import nodemailer from 'nodemailer';
 
 // Load environment variables
 dotenv.config();
@@ -29,6 +30,15 @@ const users = new Map(); // User accounts
 const presentations = new Map(); // Saved presentations
 const otpStorage = new Map(); // OTP codes for verification
 const sessions = new Map(); // Active user sessions
+
+// Email transporter for OTP
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS
+  }
+});
 
 // Authentication middleware - validates JWT tokens
 const auth = (req, res, next) => {
@@ -68,6 +78,43 @@ app.post('/api/auth/login', async (req, res) => {
   const token = jwt.sign({ email }, process.env.JWT_SECRET || 'fallback-secret', { expiresIn: '7d' });
   sessions.set(token, { email });
   res.json({ message: 'Login successful', token, user: { name: user.name, email } });
+});
+
+// OTP Routes
+// Send OTP to email
+app.post('/api/auth/send-otp', async (req, res) => {
+  const { email } = req.body;
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  otpStorage.set(email, { otp, expires: Date.now() + 300000 }); // 5 minutes
+  
+  try {
+    await transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: email,
+      subject: 'EtherX PPT - Verification Code',
+      html: `<h2>Your verification code is: <strong>${otp}</strong></h2><p>This code expires in 5 minutes.</p>`
+    });
+    res.json({ success: true, message: 'OTP sent successfully' });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to send OTP' });
+  }
+});
+
+// Verify OTP
+app.post('/api/auth/verify-otp', (req, res) => {
+  const { email, otp } = req.body;
+  const stored = otpStorage.get(email);
+  
+  if (!stored || stored.expires < Date.now()) {
+    return res.status(400).json({ error: 'OTP expired or invalid' });
+  }
+  
+  if (stored.otp !== otp) {
+    return res.status(400).json({ error: 'Invalid OTP' });
+  }
+  
+  otpStorage.delete(email);
+  res.json({ success: true, message: 'OTP verified successfully' });
 });
 
 // Presentation Management Routes

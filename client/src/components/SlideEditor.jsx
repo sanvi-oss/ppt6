@@ -80,9 +80,8 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
     return {
       className: `animate-${animation.type}`,
       style: {
-        animationDuration: `${animation.duration}ms`,
-        animationDelay: `${animation.delay}ms`,
-        animationFillMode: 'forwards'
+        '--animation-duration': `${animation.duration || 1000}ms`,
+        '--animation-delay': `${animation.delay || 0}ms`
       }
     };
   };
@@ -159,8 +158,8 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                 <div
                   contentEditable
                   suppressContentEditableWarning={true}
-                  className="absolute top-4 left-4 right-4 h-20 text-4xl font-bold text-center outline-none cursor-text border-2 border-dashed border-gray-300 flex items-center justify-center"
-                  style={{ color: slide.textColor || '#1f2937' }}
+                  className={`absolute top-4 left-4 right-4 h-20 text-4xl font-bold text-center outline-none cursor-text border-2 border-dashed border-gray-300 flex items-center justify-center ${getAnimationStyle('title').className}`}
+                  style={{ color: slide.textColor || '#1f2937', ...getAnimationStyle('title').style }}
                   onBlur={(e) => updateSlide(currentSlide, { title: e.target.innerHTML })}
                   onFocus={(e) => {
                     if (e.target.textContent === 'Click to add title') {
@@ -173,8 +172,8 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                 <div
                   contentEditable
                   suppressContentEditableWarning={true}
-                  className="absolute top-28 left-4 right-4 bottom-4 text-lg outline-none cursor-text border-2 border-dashed border-gray-300 p-4"
-                  style={{ color: slide.textColor || '#374151' }}
+                  className={`absolute top-28 left-4 right-4 bottom-4 text-lg outline-none cursor-text border-2 border-dashed border-gray-300 p-4 ${getAnimationStyle('content').className}`}
+                  style={{ color: slide.textColor || '#374151', ...getAnimationStyle('content').style }}
                   onBlur={(e) => updateSlide(currentSlide, { content: e.target.innerHTML })}
                   onFocus={(e) => {
                     if (e.target.textContent === 'Click to add content') {
@@ -372,9 +371,9 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
               const animStyle = getAnimationStyle(element.id);
               return (
                 <div
-                  key={element.id}
+                  key={animationPreview.active ? `animated-${element.id}` : element.id}
                   data-element-id={element.id}
-                  className={`slide-element relative group ${selectedElement === element.id ? 'selected' : ''} ${animStyle.className}`}
+                  className={`slide-element relative group ${selectedElement === element.id ? 'selected' : ''} ${animStyle.className} ${(element.type === 'shape' || element.type === 'icon') ? 'cursor-move' : ''}`}
                   style={{
                     position: 'absolute',
                     left: element.x,
@@ -388,6 +387,28 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                     ...animStyle.style
                   }}
                   onClick={() => setSelectedElement(element.id)}
+                  onMouseDown={(e) => {
+                    if (element.type === 'shape' || element.type === 'icon') {
+                      e.preventDefault();
+                      const startX = e.clientX - element.x;
+                      const startY = e.clientY - element.y;
+                      
+                      const handleMouseMove = (e) => {
+                        updateElement(element.id, {
+                          x: e.clientX - startX,
+                          y: e.clientY - startY
+                        });
+                      };
+                      
+                      const handleMouseUp = () => {
+                        document.removeEventListener('mousemove', handleMouseMove);
+                        document.removeEventListener('mouseup', handleMouseUp);
+                      };
+                      
+                      document.addEventListener('mousemove', handleMouseMove);
+                      document.addEventListener('mouseup', handleMouseUp);
+                    }
+                  }}
                 >
                   {element.type === 'textbox' && (
                     <div
@@ -445,7 +466,7 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                   )}
 
                   {element.type === 'shape' && (
-                    <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <svg className="w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
                       {element.shapeType === 'rectangle' && (
                         <rect
                           x="0" y="0" width="100" height="100"
@@ -532,7 +553,7 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
 
                   {element.type === 'icon' && (
                     <div
-                      className="w-full h-full flex items-center justify-center"
+                      className="w-full h-full flex items-center justify-center pointer-events-none"
                       style={{
                         fontSize: element.fontSize || 32,
                         color: element.color || '#F0A500'

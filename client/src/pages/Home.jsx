@@ -18,21 +18,21 @@ const Home = () => {
   const templates = {
     1: { id: 1, name: 'Blank Presentation', category: 'Basic', description: 'Start with a blank presentation', slides: [{ id: 1, title: 'Click to add title', content: 'Click to add content', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }] },
     2: { id: 2, name: 'Business Pitch', category: 'Business', description: 'Professional business presentation', slides: [
-      { id: 1, title: 'Company Overview', content: 'Present your company vision and mission', background: '#F0A500', textColor: '#FFFFFF', layout: 'title-content', elements: [] },
-      { id: 2, title: 'Problem Statement', content: 'Define the problem you are solving', background: '#F0A500', textColor: '#FFFFFF', layout: 'title-content', elements: [] },
-      { id: 3, title: 'Our Solution', content: 'Present your innovative solution', background: '#F0A500', textColor: '#FFFFFF', layout: 'title-content', elements: [] }
+      { id: 1, title: 'Company Overview', content: 'Present your company vision and mission', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Problem Statement', content: 'Define the problem you are solving', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 3, title: 'Our Solution', content: 'Present your innovative solution', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
     ]},
     3: { id: 3, name: 'Project Report', category: 'Project', description: 'Project status and updates', slides: [
-      { id: 1, title: 'Project Status Report', content: 'Q4 2024 Progress Update', background: '#F0A500', textColor: '#FFFFFF', layout: 'title-content', elements: [] },
-      { id: 2, title: 'Key Achievements', content: 'Major milestones and accomplishments', background: '#F0A500', textColor: '#FFFFFF', layout: 'title-content', elements: [] }
+      { id: 1, title: 'Project Status Report', content: 'Q4 2024 Progress Update', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Key Achievements', content: 'Major milestones and accomplishments', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
     ]},
     4: { id: 4, name: 'Educational', category: 'Education', description: 'Educational content template', slides: [
-      { id: 1, title: 'Course Introduction', content: 'Welcome to the course', background: '#F0A500', textColor: '#FFFFFF', layout: 'title-content', elements: [] },
-      { id: 2, title: 'Learning Objectives', content: 'What you will learn today', background: '#F0A500', textColor: '#FFFFFF', layout: 'title-content', elements: [] }
+      { id: 1, title: 'Course Introduction', content: 'Welcome to the course', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Learning Objectives', content: 'What you will learn today', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
     ]},
     5: { id: 5, name: 'Marketing Plan', category: 'Marketing', description: 'Marketing strategy presentation', slides: [
-      { id: 1, title: 'Marketing Strategy 2024', content: 'Our comprehensive marketing approach', background: '#DC2626', textColor: '#FFFFFF', layout: 'title-content', elements: [] },
-      { id: 2, title: 'Target Audience', content: 'Understanding our customers', background: '#DC2626', textColor: '#FFFFFF', layout: 'title-content', elements: [] }
+      { id: 1, title: 'Marketing Strategy 2024', content: 'Our comprehensive marketing approach', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Target Audience', content: 'Understanding our customers', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
     ]}
   };
   

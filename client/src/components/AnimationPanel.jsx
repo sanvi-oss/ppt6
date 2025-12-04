@@ -68,11 +68,22 @@ const AnimationPanel = () => {
 
   const previewAnimations = () => {
     if (animations.length === 0) return;
-    setAnimationPreview({ active: true, animations });
-    // Reset after animations complete (assume max 5 seconds)
+    
+    // First reset any existing animation
+    setAnimationPreview({ active: false, animations: [] });
+    
+    // Then trigger new animation after a brief delay
     setTimeout(() => {
-      setAnimationPreview({ active: false, animations: [] });
-    }, 5000);
+      setAnimationPreview({ active: true, animations });
+      
+      // Calculate max animation time (duration + delay)
+      const maxTime = Math.max(...animations.map(a => (a.duration || 1000) + (a.delay || 0)));
+      
+      // Reset after all animations complete
+      setTimeout(() => {
+        setAnimationPreview({ active: false, animations: [] });
+      }, maxTime + 500); // Add 500ms buffer
+    }, 100);
   };
 
   const removeAnimation = (animationId) => {
@@ -125,23 +136,45 @@ const AnimationPanel = () => {
             <label className="block text-xs font-medium text-neutral-300 mb-2">Animation Type</label>
             <div className="grid grid-cols-2 gap-2">
               {animationTypes.map(anim => {
-                // Check if this animation type is currently applied to the selected element
                 const currentAnimation = animations.find(a => a.target === selectedElement && a.type === anim.id);
                 const isActive = !!currentAnimation;
                 
                 return (
-                  <button 
-                    key={anim.id} 
-                    onClick={() => addAnimation(selectedElement, anim.id)} 
-                    className={`flex flex-col items-center justify-center p-2 text-xs transition-all ${
-                      isActive 
-                        ? 'bg-primary-500 text-white border-primary-600' 
-                        : 'btn-secondary'
-                    }`}
-                  >
-                    <div>{anim.icon}</div>
-                    <div className="mt-1">{anim.name}</div>
-                  </button>
+                  <div key={anim.id} className="relative">
+                    <button 
+                      onClick={() => addAnimation(selectedElement, anim.id)} 
+                      className={`flex flex-col items-center justify-center p-2 text-xs transition-all w-full ${
+                        isActive 
+                          ? 'bg-primary-500 text-white border-primary-600' 
+                          : 'btn-secondary'
+                      }`}
+                    >
+                      <div>{anim.icon}</div>
+                      <div className="mt-1">{anim.name}</div>
+                    </button>
+                    <button
+                      onClick={() => {
+                        const tempAnimation = {
+                          id: Date.now(),
+                          target: selectedElement,
+                          type: anim.id,
+                          duration: 1000,
+                          delay: 0
+                        };
+                        setAnimationPreview({ active: false, animations: [] });
+                        setTimeout(() => {
+                          setAnimationPreview({ active: true, animations: [tempAnimation] });
+                          setTimeout(() => {
+                            setAnimationPreview({ active: false, animations: [] });
+                          }, 1500);
+                        }, 100);
+                      }}
+                      className="absolute -top-1 -right-1 w-4 h-4 bg-blue-500 text-white text-xs rounded-full flex items-center justify-center hover:bg-blue-600"
+                      title="Preview this animation"
+                    >
+                      ▶
+                    </button>
+                  </div>
                 );
               })}
             </div>
@@ -181,7 +214,7 @@ const AnimationPanel = () => {
             )}
           </div>
           <div className="mt-3">
-            <button className="btn-secondary w-full" onClick={previewAnimations}>Preview</button>
+            <button className="btn-secondary w-full" onClick={previewAnimations}>Preview All</button>
           </div>
         </div>
       </div>
